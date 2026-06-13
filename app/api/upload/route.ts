@@ -22,9 +22,9 @@ import { extractText } from '@/lib/extractor';
 import { chunkText } from '@/lib/chunker';
 import { getEmbedding } from '@/lib/embeddings';
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.docx', '.txt', '.md', '.csv', '.pptx', '.xlsx']);
-const STORAGE_BUCKET = 'documents';
+const STORAGE_BUCKET = 'rag app';
 
 const MIME_TYPES: Record<string, string> = {
   '.pdf':  'application/pdf',
@@ -64,27 +64,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: 'File exceeds the 20 MB limit.' }, { status: 400 });
-    }
-
-    // ── Document count limit ─────────────────────────────────────────────────
-    const { count, error: countError } = await supabase
-      .from('documents')
-      .select('id', { count: 'exact', head: true });
-
-    if (countError) {
-      console.error('Step 1 count error:', countError);
-      return NextResponse.json(
-        { error: `DB count failed: ${countError.message}`, detail: countError },
-        { status: 500 },
-      );
-    }
-
-    if ((count ?? 0) >= 10) {
-      return NextResponse.json(
-        { error: 'Document limit reached (max 10). Delete some documents first.' },
-        { status: 429 },
-      );
+      return NextResponse.json({ error: 'File exceeds the 50 MB limit.' }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());

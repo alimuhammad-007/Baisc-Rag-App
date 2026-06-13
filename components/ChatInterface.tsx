@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from './Toast';
+import { BRANDING } from '@/lib/branding';
 
 interface Source {
   documentName: string;
@@ -117,6 +118,7 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
 
   const showEmpty = messages.length === 0;
   const canSend = !!input.trim() && !loading && hasDocuments;
+  const accent = BRANDING.primaryColor;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', backgroundColor: '#1a1a1a' }}>
@@ -140,7 +142,7 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 640 }}>
                   {SUGGESTIONS.map((s) => (
-                    <SuggestionPill key={s} label={s} onClick={() => sendMessage(s)} />
+                    <SuggestionPill key={s} label={s} onClick={() => sendMessage(s)} accent={accent} />
                   ))}
                 </div>
                 {selectedDocumentIds.length > 0 && (
@@ -154,9 +156,9 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
         ) : (
           <div style={{ padding: '24px 40px 8px', display: 'flex', flexDirection: 'column' }}>
             {messages.map((msg) => (
-              <MessageRow key={msg.id} message={msg} />
+              <MessageRow key={msg.id} message={msg} accent={accent} />
             ))}
-            {loading && messages.at(-1)?.role !== 'assistant' && <ThinkingDots />}
+            {loading && messages.at(-1)?.role !== 'assistant' && <ThinkingDots accent={accent} />}
             <div ref={bottomRef} style={{ height: 16 }} />
           </div>
         )}
@@ -164,7 +166,7 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
 
       {/* Input area */}
       <div style={{ flexShrink: 0, padding: '12px 40px 20px', backgroundColor: '#1a1a1a' }}>
-        <InputWrapper loading={loading} hasDocuments={hasDocuments}>
+        <InputWrapper loading={loading} hasDocuments={hasDocuments} accent={accent}>
           <textarea
             ref={inputRef}
             value={input}
@@ -202,8 +204,8 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
               borderRadius: '50%',
               border: 'none',
               cursor: canSend ? 'pointer' : 'default',
-              backgroundColor: canSend ? '#f5c542' : '#333333',
-              color: canSend ? '#111111' : '#f5f5f5',
+              backgroundColor: canSend ? accent : '#333333',
+              color: canSend ? '#1a1a1a' : '#f5f5f5',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -214,7 +216,7 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
           </button>
         </InputWrapper>
         <p style={{ fontSize: 11, color: '#888888', textAlign: 'center', marginTop: 8 }}>
-          DocChat can make mistakes. Verify important information.
+          {BRANDING.footerText}
         </p>
       </div>
     </div>
@@ -223,10 +225,11 @@ export default function ChatInterface({ selectedDocumentIds, hasDocuments }: Pro
 
 /* ── Sub-components ─────────────────────────────────────────────────── */
 
-function InputWrapper({ children, loading, hasDocuments }: {
+function InputWrapper({ children, loading, hasDocuments, accent }: {
   children: React.ReactNode;
   loading: boolean;
   hasDocuments: boolean;
+  accent: string;
 }) {
   const [focused, setFocused] = useState(false);
   const active = hasDocuments && !loading;
@@ -239,7 +242,7 @@ function InputWrapper({ children, loading, hasDocuments }: {
         alignItems: 'flex-end',
         gap: 8,
         backgroundColor: '#2a2a2a',
-        border: `1px solid ${focused && active ? '#f5c54266' : '#333333'}`,
+        border: `1px solid ${focused && active ? `${accent}66` : '#333333'}`,
         borderRadius: 16,
         padding: '12px 16px',
         maxWidth: 800,
@@ -252,7 +255,7 @@ function InputWrapper({ children, loading, hasDocuments }: {
   );
 }
 
-function SuggestionPill({ label, onClick }: { label: string; onClick: () => void }) {
+function SuggestionPill({ label, onClick, accent }: { label: string; onClick: () => void; accent: string }) {
   const [hovered, setHovered] = useState(false);
   return (
     <button
@@ -261,11 +264,11 @@ function SuggestionPill({ label, onClick }: { label: string; onClick: () => void
       onMouseLeave={() => setHovered(false)}
       style={{
         backgroundColor: '#2a2a2a',
-        border: `1px solid ${hovered ? '#f5c542' : '#333333'}`,
+        border: `1px solid ${hovered ? accent : '#333333'}`,
         borderRadius: 999,
         padding: '10px 20px',
         fontSize: 14,
-        color: hovered ? '#f5c542' : '#f5f5f5',
+        color: hovered ? accent : '#f5f5f5',
         cursor: 'pointer',
         fontFamily: "'Söhne','Inter',system-ui,sans-serif",
         transition: 'border-color 0.15s, color 0.15s',
@@ -276,7 +279,7 @@ function SuggestionPill({ label, onClick }: { label: string; onClick: () => void
   );
 }
 
-function MessageRow({ message }: { message: Message }) {
+function MessageRow({ message, accent }: { message: Message; accent: string }) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const isUser = message.role === 'user';
 
@@ -302,19 +305,19 @@ function MessageRow({ message }: { message: Message }) {
 
   return (
     <div style={{ display: 'flex', gap: 14, padding: '12px 0', animation: 'fadeIn 0.2s ease' }}>
-      <div style={{ flexShrink: 0, width: 28, height: 28, borderRadius: '50%', backgroundColor: '#f5c54222', border: '1px solid #f5c542', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, marginTop: 2 }}>
+      <div style={{ flexShrink: 0, width: 28, height: 28, borderRadius: '50%', backgroundColor: `${accent}22`, border: `1px solid ${accent}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, marginTop: 2 }}>
         🤖
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, lineHeight: 1.75, color: '#f5f5f5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-          {message.content || (message.streaming && <BlinkCursor />)}
+          {message.content || (message.streaming && <BlinkCursor accent={accent} />)}
         </div>
 
         {!message.streaming && message.sources && message.sources.length > 0 && (
           <div style={{ marginTop: 12 }}>
             <button
               onClick={() => setSourcesOpen((v) => !v)}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#f5c542', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: "'Söhne','Inter',system-ui,sans-serif" }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: accent, background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: "'Söhne','Inter',system-ui,sans-serif" }}
             >
               📎 {message.sources.length} source{message.sources.length > 1 ? 's' : ''}
             </button>
@@ -324,14 +327,14 @@ function MessageRow({ message }: { message: Message }) {
                 {message.sources.map((src, i) => (
                   <div
                     key={i}
-                    style={{ backgroundColor: '#2a2a2a', borderLeft: '2px solid #f5c542', borderRadius: 6, padding: '8px 12px', fontSize: 12, color: '#888888' }}
+                    style={{ backgroundColor: '#2a2a2a', borderLeft: `2px solid ${accent}`, borderRadius: 6, padding: '8px 12px', fontSize: 12, color: '#888888' }}
                   >
                     <div style={{ fontWeight: 500, color: '#f5f5f5', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {src.documentName}
                     </div>
                     <p style={{ lineHeight: 1.5 }}>{src.content}</p>
                     {src.similarity != null && (
-                      <p style={{ marginTop: 4, color: '#f5c542', fontSize: 11 }}>{src.similarity}% match</p>
+                      <p style={{ marginTop: 4, color: accent, fontSize: 11 }}>{src.similarity}% match</p>
                     )}
                   </div>
                 ))}
@@ -344,10 +347,10 @@ function MessageRow({ message }: { message: Message }) {
   );
 }
 
-function ThinkingDots() {
+function ThinkingDots({ accent }: { accent: string }) {
   return (
     <div style={{ display: 'flex', gap: 14, padding: '12px 0' }}>
-      <div style={{ flexShrink: 0, width: 28, height: 28, borderRadius: '50%', backgroundColor: '#f5c54222', border: '1px solid #f5c542', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
+      <div style={{ flexShrink: 0, width: 28, height: 28, borderRadius: '50%', backgroundColor: `${accent}22`, border: `1px solid ${accent}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
         🤖
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5, paddingTop: 7 }}>
@@ -362,9 +365,9 @@ function ThinkingDots() {
   );
 }
 
-function BlinkCursor() {
+function BlinkCursor({ accent }: { accent: string }) {
   return (
-    <span style={{ display: 'inline-block', width: 2, height: '1em', backgroundColor: '#f5c542', verticalAlign: 'text-bottom', marginLeft: 2, animation: 'blink 1s step-end infinite' }} />
+    <span style={{ display: 'inline-block', width: 2, height: '1em', backgroundColor: accent, verticalAlign: 'text-bottom', marginLeft: 2, animation: 'blink 1s step-end infinite' }} />
   );
 }
 

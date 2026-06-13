@@ -112,3 +112,35 @@ Chat flow
 | LLM | `llama-3.3-70b-versatile` via Groq |
 
 The embedding model is downloaded once and cached by `@xenova/transformers` on first use. Subsequent uploads reuse the cached ONNX model in memory.
+
+---
+
+## White-Label Configuration
+
+All visual identity is controlled via `NEXT_PUBLIC_*` environment variables. Set them in `.env.local` and restart the dev server — no code changes required.
+
+| Variable | Default | Description |
+|---|---|---|
+| `NEXT_PUBLIC_APP_NAME` | `DocChat` | Application name shown in the header and browser tab |
+| `NEXT_PUBLIC_APP_TAGLINE` | `Chat with your documents` | Subtitle on the empty chat screen |
+| `NEXT_PUBLIC_PRIMARY_COLOR` | `#f5c542` | Accent color (6-digit hex) for buttons, highlights, borders |
+| `NEXT_PUBLIC_LOGO_EMOJI` | `✦` | Emoji or character used as the app logo icon |
+| `NEXT_PUBLIC_COMPANY_NAME` | `Powered by Apex Automation` | Agency name shown in the branding page footer |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | `apex.automation.work@gmail.com` | Support email shown to users |
+| `NEXT_PUBLIC_MAX_FILE_SIZE_MB` | `50` | Maximum upload file size in megabytes |
+| `NEXT_PUBLIC_FOOTER_TEXT` | `AI can make mistakes. Verify important information.` | Disclaimer shown below the chat input |
+
+**Example — rebrand for a law firm client:**
+
+```env
+NEXT_PUBLIC_APP_NAME=LexBot
+NEXT_PUBLIC_APP_TAGLINE=Ask your legal documents anything
+NEXT_PUBLIC_PRIMARY_COLOR=#2563eb
+NEXT_PUBLIC_LOGO_EMOJI=⚖️
+NEXT_PUBLIC_COMPANY_NAME=Powered by Apex Automation
+NEXT_PUBLIC_SUPPORT_EMAIL=support@lexbot.com
+NEXT_PUBLIC_MAX_FILE_SIZE_MB=100
+NEXT_PUBLIC_FOOTER_TEXT=LexBot may make errors. Always consult a qualified attorney.
+```
+
+Visit `/branding` in the running app for a live preview and copy-able env var names.

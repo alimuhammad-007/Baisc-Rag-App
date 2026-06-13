@@ -68,7 +68,7 @@ function ToastBubble({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: s
   }, []);
 
   const accentColor =
-    toast.type === 'success' ? '#f5c542' :
+    toast.type === 'success' ? '#ffffff' :
     toast.type === 'error'   ? '#ef4444' :
                                '#888888';
 

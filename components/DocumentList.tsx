@@ -18,13 +18,21 @@ interface Props {
   refreshTrigger?: number;
 }
 
-function fileEmoji(name: string): string {
+function fileEmoji(name: string, fileType?: string | null): string {
+  if (fileType === 'url') return '🌐';
   const ext = name.toLowerCase().slice(name.lastIndexOf('.'));
   if (ext === '.pdf')  return '📄';
   if (ext === '.docx') return '📝';
   if (ext === '.pptx') return '📑';
   if (ext === '.xlsx' || ext === '.csv') return '📊';
   return '📃';
+}
+
+function displayName(name: string, fileType?: string | null): string {
+  if (fileType === 'url') {
+    try { return new URL(name).hostname; } catch { /* not a URL, show title */ }
+  }
+  return name;
 }
 
 function formatDate(iso: string): string {
@@ -157,18 +165,18 @@ export default function DocumentList({ selectedIds, onSelectionChange, onDocCoun
                 padding: '8px 12px',
                 borderRadius: 8,
                 cursor: 'pointer',
-                backgroundColor: selected ? '#f5c54215' : hovered ? '#2a2a2a' : 'transparent',
-                borderLeft: `3px solid ${selected ? '#f5c542' : 'transparent'}`,
+                backgroundColor: selected ? '#ffffff12' : hovered ? '#2a2a2a' : 'transparent',
+                borderLeft: `3px solid ${selected ? '#ffffff' : 'transparent'}`,
                 transition: 'background-color 0.12s, border-color 0.12s',
                 marginBottom: 2,
                 userSelect: 'none',
               }}
             >
-              <span style={{ fontSize: 16, flexShrink: 0, lineHeight: 1 }}>{fileEmoji(doc.name)}</span>
+              <span style={{ fontSize: 16, flexShrink: 0, lineHeight: 1 }}>{fileEmoji(doc.name, doc.file_type)}</span>
 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: 13, color: '#f5f5f5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.3 }}>
-                  {doc.name}
+                  {displayName(doc.name, doc.file_type)}
                 </p>
                 <p style={{ fontSize: 11, color: '#888888', marginTop: 2 }}>
                   {doc.chunk_count} chunks · {formatDate(doc.created_at)}
@@ -176,7 +184,7 @@ export default function DocumentList({ selectedIds, onSelectionChange, onDocCoun
               </div>
 
               {deleting && (
-                <div style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #333333', borderTopColor: '#f5c542', animation: 'spin 0.7s linear infinite', flexShrink: 0 }} />
+                <div style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #333333', borderTopColor: '#ffffff', animation: 'spin 0.7s linear infinite', flexShrink: 0 }} />
               )}
               {!deleting && hovered && (
                 <DeleteBtn onClick={(e) => handleDelete(doc, e)} />
@@ -194,7 +202,7 @@ export default function DocumentList({ selectedIds, onSelectionChange, onDocCoun
           </span>
           <button
             onClick={() => onSelectionChange([])}
-            style={{ fontSize: 11, color: '#f5c542', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'inherit' }}
+            style={{ fontSize: 11, color: '#ffffff', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'inherit' }}
           >
             Clear filter
           </button>
@@ -214,7 +222,7 @@ function ClearAllBtn({ onClick, disabled, clearing }: { onClick: () => void; dis
       onMouseLeave={() => setHovered(false)}
       style={{
         fontSize: 11,
-        color: hovered ? '#ef4444' : '#f5c542',
+        color: hovered ? '#ef4444' : '#ffffff',
         background: 'none',
         border: 'none',
         cursor: disabled ? 'not-allowed' : 'pointer',

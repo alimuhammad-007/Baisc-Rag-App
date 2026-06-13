@@ -5,6 +5,8 @@ import { ToastProvider } from '@/components/Toast';
 import DocumentList from '@/components/DocumentList';
 import UploadZone from '@/components/UploadZone';
 import ChatInterface from '@/components/ChatInterface';
+import UrlScrapeZone from '@/components/UrlScrapeZone';
+import { BRANDING } from '@/lib/branding';
 
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -24,8 +26,8 @@ export default function Home() {
     root:     { display: 'flex', flexDirection: 'column', height: '100vh', backgroundColor: '#1a1a1a', color: '#f5f5f5', fontFamily: "'Söhne','Inter',system-ui,sans-serif", overflow: 'hidden' },
     nav:      { height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', backgroundColor: '#111111', borderBottom: '1px solid #333333', flexShrink: 0, zIndex: 10 },
     logo:     { display: 'flex', alignItems: 'center', gap: 10 },
-    logoIcon: { width: 28, height: 28, borderRadius: 6, backgroundColor: '#f5c54222', border: '1px solid #f5c542', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 },
-    logoText: { fontWeight: 700, fontSize: 16, letterSpacing: '-0.02em', color: '#f5c542' },
+    logoIcon: { width: 28, height: 28, borderRadius: 6, backgroundColor: `${BRANDING.primaryColor}15`, border: `1px solid ${BRANDING.primaryColor}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 },
+    logoText: { fontWeight: 700, fontSize: 16, letterSpacing: '-0.02em', color: BRANDING.primaryColor },
     navRight: { display: 'flex', alignItems: 'center', gap: 12 },
     docCounter: { fontSize: 12, color: '#888888' },
     body:     { display: 'flex', flex: 1, overflow: 'hidden' },
@@ -51,8 +53,8 @@ export default function Home() {
       <div style={S.root}>
         <nav style={S.nav}>
           <div style={S.logo}>
-            <div style={S.logoIcon}>✦</div>
-            <span style={S.logoText}>DocChat</span>
+            <div style={S.logoIcon}>{BRANDING.logoEmoji}</div>
+            <span style={S.logoText}>{BRANDING.appName}</span>
           </div>
 
           <div style={S.navRight}>
@@ -64,7 +66,7 @@ export default function Home() {
                   style={{
                     padding: '4px 12px', fontSize: 12, fontWeight: 500, borderRadius: 5,
                     border: 'none', cursor: 'pointer', textTransform: 'capitalize',
-                    backgroundColor: mobileView === tab ? '#f5c54222' : 'transparent',
+                    backgroundColor: mobileView === tab ? '#ffffff15' : 'transparent',
                     color: mobileView === tab ? '#f5f5f5' : '#888888',
                     fontFamily: 'inherit', transition: 'all 0.15s',
                   }}
@@ -73,7 +75,16 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <span style={S.docCounter}>{docCount}/10 docs</span>
+            {([
+              { href: '/analytics', label: '📊 Analytics' },
+              { href: '/api-keys',  label: '🔑 API Keys'  },
+              { href: '/branding',  label: '🎨 Branding'  },
+            ] as const).map(({ href, label }) => (
+              <a key={href} href={href} style={{ fontSize: 12, color: BRANDING.primaryColor, textDecoration: 'none', backgroundColor: '#ffffff10', border: '1px solid #ffffff30', borderRadius: 8, padding: '6px 12px', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                {label}
+              </a>
+            ))}
+            <span style={S.docCounter}>{docCount} docs</span>
           </div>
         </nav>
 
@@ -86,6 +97,7 @@ export default function Home() {
               refreshTrigger={refreshKey}
             />
             <UploadZone docCount={docCount} onUploaded={handleUploaded} />
+            <UrlScrapeZone onScraped={handleUploaded} />
           </aside>
 
           <main className="dc-main" style={S.main}>

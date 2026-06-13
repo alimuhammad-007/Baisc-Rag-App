@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
-const STORAGE_BUCKET = 'documents';
+const STORAGE_BUCKET = 'rag app';
 
 // GET /api/documents — list all documents using the service-role key (bypasses RLS)
 export async function GET() {

@@ -133,6 +133,7 @@ export async function POST(request: NextRequest) {
       });
 
       // Stream each text delta, stripping any residual citation patterns
+      let answerText = '';
       for await (const part of result.fullStream) {
         if (part.type === 'text-delta') {
           const cleanDelta = part.text
@@ -140,10 +141,19 @@ export async function POST(request: NextRequest) {
             .replace(/\[Chunk:[^\]]*\]/g, '')
             .replace(/\s{2,}/g, ' ');
           if (cleanDelta) {
+            answerText += cleanDelta;
             writer.write({ type: 'text-delta', id: part.id, delta: cleanDelta });
           }
         }
       }
+
+      // Fire-and-forget — do not await so streaming latency is unaffected
+      supabase.from('query_logs').insert({
+        question,
+        answer_length: answerText.length,
+        doc_ids: uniqueDocIds,
+        doc_names: uniqueDocIds.map((id) => docNameMap.get(id) ?? 'Unknown'),
+      });
     },
   });
 
